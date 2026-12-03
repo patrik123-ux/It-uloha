@@ -1,0 +1,214 @@
+class Vozidlo:
+    def __init__(self, znacka, farba, typ_paliva, palivo, spotreba):
+        self.znacka = znacka
+        self.farba = farba
+        self.typ_paliva = typ_paliva
+        self.palivo = palivo
+        self.spotreba = spotreba
+        self.kilometre = 0
+
+    def jazdi(self, km):
+        potrebne_palivo = km * self.spotreba / 100
+
+        if km <= 0:
+            print("tato vzdialenost neexistuje")
+        elif self.palivo >= potrebne_palivo:
+            self.palivo -= potrebne_palivo
+            self.kilometre += km
+            print(f"{self.znacka} prešlo {km} km.")
+        else:
+            print("tolko paliva nemas")
+
+    def natankuj(self, mnozstvo):
+        if mnozstvo > 0:
+            self.palivo += mnozstvo
+            print(f"Doplnené množstvo: {mnozstvo}")
+        else:
+            print("Neplatné množstvo!")
+
+    def vypis_info(self):
+        print(f"Značka: {self.znacka}")
+        print(f"Farba: {self.farba}")
+        print(f"Typ paliva: {self.typ_paliva}")
+        print(f"Zásoba paliva/energie: {self.palivo:.2f}")
+        print(f"Spotreba: {self.spotreba}")
+        print(f"Najazdené kilometre: {self.kilometre}")
+
+
+class Auto(Vozidlo):
+    def __init__(self, znacka, farba, typ_paliva, palivo,
+                 spotreba, pocet_sedadiel):
+        super().__init__(znacka, farba, typ_paliva,
+                         palivo, spotreba)
+
+        self.pocet_sedadiel = pocet_sedadiel
+        self.klimatizacia = False
+
+    def zapni_klimatizaciu(self):
+        self.klimatizacia = True
+        print("Klimatizácia bola zapnutá.")
+
+    def vypni_klimatizaciu(self):
+        self.klimatizacia = False
+        print("Klimatizácia bola vypnutá.")
+
+class Dodavka(Vozidlo):
+    def __init__(self, znacka, farba, typ_paliva,
+                 palivo, spotreba, nosnost):
+        super().__init__(znacka, farba, typ_paliva,
+                         palivo, spotreba)
+
+        self.nosnost = nosnost
+        self.naklad = 0
+
+    def naloz(self, kg):
+        if kg <= 0:
+            print("Neplatná hmotnosť.")
+        elif self.naklad + kg <= self.nosnost:
+            self.naklad += kg
+            print(f"Naložených {kg} kg.")
+        else:
+            print("Dodávka by bola preťažená!")
+
+    def vyloz(self, kg):
+        if 0 < kg <= self.naklad:
+            self.naklad -= kg
+            print(f"Vyložených {kg} kg.")
+        else:
+            print("Neplatná hmotnosť nákladu.")
+
+class ElektrickeAuto(Auto):
+    def __init__(self, znacka, farba, energia):
+        super().__init__(znacka, farba, "Elektrina",
+                         energia, 18, 5)
+
+    def natankuj(self, mnozstvo):
+        print("Elektromobil sa netankuje, ale nabíja.")
+
+    def nabi(self, kwh):
+        if kwh > 0:
+            self.palivo += kwh
+            print(f"Batéria nabitá o {kwh} kWh.")
+
+    def rekuperuj(self, kwh):
+        if kwh > 0:
+            self.palivo += kwh
+            print(f"Brzdením získaných {kwh} kWh.")
+
+    def dojazd(self):
+        return self.palivo / self.spotreba * 100
+
+class BenzinoveAuto(Auto):
+    def __init__(self, znacka, farba, palivo):
+        super().__init__(znacka, farba, "Benzín",
+                         palivo, 7, 5)
+
+        self.sportovy_rezim = False
+
+    def zapni_sportovy_rezim(self):
+        self.sportovy_rezim = True
+        self.spotreba = 11
+        print("Športový režim zapnutý!")
+
+    def vypni_sportovy_rezim(self):
+        self.sportovy_rezim = False
+        self.spotreba = 7
+        print("Športový režim vypnutý.")
+
+class NaftoveAuto(Auto):
+    def __init__(self, znacka, farba, palivo):
+        super().__init__(znacka, farba, "Nafta",
+                         palivo, 5, 5)
+
+        self.eco_rezim = False
+
+    def zapni_eco_rezim(self):
+        self.eco_rezim = True
+        self.spotreba = 4
+        print("Úsporný režim zapnutý.")
+
+    def vypni_eco_rezim(self):
+        self.eco_rezim = False
+        self.spotreba = 5
+        print("Úsporný režim vypnutý.")
+
+print("\n========== AUTO ==========")
+
+auto = Auto("Skoda", "Modrá", "Benzín", 40, 6, 5)
+
+print("\nPôvodný stav:")
+auto.vypis_info()
+
+print("\nVolanie metód:")
+auto.jazdi(100)
+auto.natankuj(10)
+auto.zapni_klimatizaciu()
+
+print("\nNový stav:")
+auto.vypis_info()
+print("Počet sedadiel:", auto.pocet_sedadiel)
+print("Klimatizácia:", auto.klimatizacia)
+
+print("\n========== DODÁVKA ==========")
+
+dodavka = Dodavka("Ford", "Biela", "Nafta", 60, 9, 1500)
+
+print("\nPôvodný stav:")
+dodavka.vypis_info()
+print("Náklad:", dodavka.naklad, "kg")
+
+print("\nVolanie metód:")
+dodavka.naloz(800)
+dodavka.vyloz(200)
+dodavka.jazdi(100)
+
+print("\nNový stav:")
+dodavka.vypis_info()
+print("Maximálna nosnosť:", dodavka.nosnost, "kg")
+print("Aktuálny náklad:", dodavka.naklad, "kg")
+
+print("\n========== ELEKTRICKÉ AUTO ==========")
+
+elektro = ElektrickeAuto("Tesla", "Čierna", 60)
+
+print("\nPôvodný stav:")
+elektro.vypis_info()
+
+print("\nVolanie metód:")
+elektro.jazdi(100)
+elektro.nabi(10)
+elektro.rekuperuj(2)
+
+print("\nNový stav:")
+elektro.vypis_info()
+print(f"Dojazd: {elektro.dojazd():.1f} km")
+
+print("\n========== BENZÍNOVÉ AUTO ==========")
+
+benzin = BenzinoveAuto("BMW", "Červená", 50)
+
+print("\nPôvodný stav:")
+benzin.vypis_info()
+
+print("\nVolanie metód:")
+benzin.zapni_sportovy_rezim()
+benzin.jazdi(100)
+
+print("\nNový stav:")
+benzin.vypis_info()
+print("Športový režim:", benzin.sportovy_rezim)
+
+print("\n========== NAFTOVÉ AUTO ==========")
+
+nafta = NaftoveAuto("Žitný Supermotor", "taká super ako pan profesor žitný", 50)
+
+print("\nPôvodný stav:")
+nafta.vypis_info()
+
+print("\nVolanie metód:")
+nafta.zapni_eco_rezim()
+nafta.jazdi(100)
+
+print("\nNový stav:")
+nafta.vypis_info()
+print("Úsporný režim:", nafta.eco_rezim)
